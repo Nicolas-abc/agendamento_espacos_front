@@ -45,11 +45,11 @@ export const eventoSessaoEncerrada = 'labagenda:sessao-encerrada'
 async function chamar<T>(caminho: string, opcoes: OpcoesHttp = {}) {
   const usuario = obterUsuarioAutenticado()
   const token = obterTokenAcesso()
-  const sessaoAlterada = () => {
-    window.dispatchEvent(new Event(obterUsuarioAutenticado() ? eventoSessaoGestor : eventoSessaoEncerrada))
-    return new Error('Sua sessão mudou. Entre novamente para continuar.')
+  const sessaoAlterada = (evento?: string) => {
+    if (evento && !opcoes.signal?.aborted) window.dispatchEvent(new Event(evento))
+    return new Error('A sessão mudou durante a operação.')
   }
-  if (!usuario || !token) throw sessaoAlterada()
+  if (!usuario || !token) throw sessaoAlterada(eventoSessaoGestor)
   const enviar = async (acesso: string) => {
     const resposta = await requisitar<T>(caminho, { ...opcoes, token: acesso })
     if (obterUsuarioAutenticado()?.id !== usuario.id) throw sessaoAlterada()
@@ -63,13 +63,14 @@ async function chamar<T>(caminho: string, opcoes: OpcoesHttp = {}) {
     if (obterUsuarioAutenticado()?.id !== usuario.id) throw sessaoAlterada()
     let atual = obterTokenAcesso()
     if (atual === token) atual = (await renovarSessao())?.access_token ?? null
-    if (!atual || obterUsuarioAutenticado()?.id !== usuario.id) throw sessaoAlterada()
+    if (!atual) throw sessaoAlterada(eventoSessaoEncerrada)
+    if (obterUsuarioAutenticado()?.id !== usuario.id) throw sessaoAlterada(eventoSessaoGestor)
     try {
       return await enviar(atual)
     } catch (segundoErro) {
       if (segundoErro instanceof ErroHttp && segundoErro.status === 401 && obterTokenAcesso() === atual) {
         encerrarSessao()
-        throw sessaoAlterada()
+        throw sessaoAlterada(eventoSessaoEncerrada)
       }
       throw segundoErro
     }

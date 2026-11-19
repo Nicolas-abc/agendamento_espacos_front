@@ -86,3 +86,19 @@ test('paginação com IDs repetidos falha sem exibir acesso parcial', async () =
   globalThis.fetch = async () => json(Array.from({ length: 100 }, () => espaco(12)))
   await assert.rejects(espacosGerenciados(7, 'Administrador', new AbortController().signal), /inconsistentes/)
 })
+
+test('resposta antiga não encerra a sessão enquanto o login restaura o cookie', async () => {
+  let encerramentos = 0
+  const evento = () => { encerramentos++ }
+  window.addEventListener('labagenda:sessao-encerrada', evento)
+  try {
+    globalThis.fetch = async () => {
+      sessionStorage.clear()
+      return json([])
+    }
+    await assert.rejects(espacosGerenciados(7, 'Membro', new AbortController().signal))
+    assert.equal(encerramentos, 0)
+  } finally {
+    window.removeEventListener('labagenda:sessao-encerrada', evento)
+  }
+})
