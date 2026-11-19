@@ -256,8 +256,8 @@ export async function requisitarComSessao<T>(caminho: string, opcoes: Omit<Opcoe
   const usuario = obterUsuarioAutenticado()
   const token = obterTokenAcesso()
   const sessaoAlterada = (evento?: string) => {
-    if (evento && !opcoes.signal?.aborted) window.dispatchEvent(new Event(evento))
-    return new Error('A sessão mudou durante a operação.')
+    if (evento && !opcoes.signal?.aborted && typeof window !== 'undefined') window.dispatchEvent(new Event(evento))
+    return new ErroAutenticacao('A sessão mudou durante a operação.', 401)
   }
   if (!usuario || !token) throw sessaoAlterada(eventoSessaoGestor)
   const enviar = async (acesso: string) => {

@@ -1,5 +1,5 @@
-﻿import { requisitar, ErroHttp } from './http'
-import { obterTokenAcesso, tokenExpirou } from './autenticacao'
+﻿import { ErroHttp } from './http'
+import { obterUsuarioAutenticado, requisitarComSessao } from './autenticacao'
 import type { EspacoResposta } from '../types/espaco'
 
 type Registro = Record<string, unknown>
@@ -42,13 +42,13 @@ export function validarPaginaEspacos(valor: unknown): EspacoResposta[] {
  * Offset não garante snapshot se o banco mudar durante a leitura.
  */
 export async function listarEspacos(signal?: AbortSignal): Promise<EspacoResposta[]> {
-  const token = obterTokenAcesso()
-  if (!token || tokenExpirou(token)) throw new ErroHttp('http', 'Sua sessão expirou. Entre novamente.', 401)
+  const usuario = obterUsuarioAutenticado()?.id
   const resultado: EspacoResposta[] = []
   const ids = new Set<number>()
   const limit = 100
   for (let pagina = 0; pagina < 100; pagina++) {
-    const dados = validarPaginaEspacos(await requisitar<unknown>(`/espacos/?skip=${pagina * limit}&limit=${limit}`, { token, signal }))
+    if (usuario !== obterUsuarioAutenticado()?.id) throw new Error('A sessão mudou durante a leitura do catálogo.')
+    const dados = validarPaginaEspacos(await requisitarComSessao<unknown>(`/espacos/?skip=${pagina * limit}&limit=${limit}`, { signal }))
     if (dados.length > limit || dados.some(espaco => ids.has(espaco.id))) {
       throw new ErroHttp('resposta', 'A paginação do catálogo retornou dados inconsistentes. Tente novamente.')
     }

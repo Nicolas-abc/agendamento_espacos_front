@@ -427,3 +427,10 @@ a { color: inherit; }
 .real-space-card li { margin-bottom: 8px; }
 @media (max-width: 1100px) { .catalog-controls--api { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .catalog-controls--api { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.booking-end { display: grid; gap: .35rem; }
+.booking-end select, .agenda-list select { padding: .5rem; font: inherit; }
+.booking-calendar__day[aria-pressed="true"], .booking-time-slot[aria-pressed="true"] {
+  background: var(--color-primary); color: white;
+}
+.agenda-list > li > details, .agenda-list > li > form, .agenda-list > li > p { margin-block: .75rem; }

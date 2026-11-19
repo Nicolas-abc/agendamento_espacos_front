@@ -47,6 +47,8 @@ const resposta = (corpo, status = 200) => new Response(JSON.stringify(corpo), { 
 beforeEach(() => {
   storage.clear()
   storage.set('labagenda.access_token', 'token-teste')
+  storage.set('labagenda.usuario', JSON.stringify({ id: 1, ativo: true, perfil: 'Membro', nome_completo: 'Teste',
+    cpf: '12345678901', email: 'm@example.com', vinculo_institucional: 'M1' }))
   globalThis.fetch = async () => { throw new Error('fetch não simulado') }
 })
 
@@ -115,7 +117,7 @@ for (const status of [401, 403]) test(`erro HTTP ${status} mantém classificaç�
   globalThis.fetch = async () => resposta({ detail: 'Acesso negado' }, status)
   await assert.rejects(servico.listarEspacos(), erro => erro.status === status)
 })
-test('sem token ou token expirado não consulta API', async () => {
+test('sem identidade verificada não consulta catálogo', async () => {
   let chamadas = 0
   globalThis.fetch = async () => { chamadas++; return resposta([]) }
   storage.clear()
@@ -241,6 +243,6 @@ test('detalhe real não oferece horários ou formulário fictícios', async () =
   const html = await renderTela('../src/pages/DetalhesEspacoIntegrado.tsx', {
     tipo: 'pronto', espacos: [catalogo.adaptarEspaco(espaco())],
   }, { id: '1' })
-  assert.match(html, /ainda não estão integrados/)
+  assert.match(html, /href="\/laboratorios\/1\/agendamento"/)
   assert.doesNotMatch(html, /Próximos horários livres|09:00|Sala 201|Revisar solicitação/)
 })
