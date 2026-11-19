@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { desconectarUsuario, obterUsuarioAutenticado } from '../services/autenticacao'
 
-import { useAcessoGestor } from '../gestao/AcessoGestor'
+import { useAcessoGestor } from '../gestao/contextoGestor'
 
 export function Cabecalho() {
   const { pathname } = useLocation()

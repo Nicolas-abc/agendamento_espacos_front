@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Cabecalho } from '../components/Cabecalho'
-import { useAcessoGestor } from '../gestao/AcessoGestor'
+import { useAcessoGestor } from '../gestao/contextoGestor'
 import { AvisoConsulta } from '../gestao/Controles'
 import { Fila } from '../gestao/Fila'
 import { Agenda } from '../gestao/Agenda'
