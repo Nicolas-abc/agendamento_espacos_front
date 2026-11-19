@@ -15,7 +15,9 @@ export function CatalogoSimulado() {
   const [tipoSelecionado, setTipoSelecionado] = useState('')
 
   const blocos = [...new Set(laboratoriosFicticios.map((lab) => lab.bloco))].sort()
-  const capacidades = [...new Set(laboratoriosFicticios.map((lab) => lab.capacidade))].sort((a, b) => a - b)
+  const capacidades = [...new Set(laboratoriosFicticios
+    .map((lab) => lab.capacidade)
+    .filter((capacidade): capacidade is number => capacidade !== null))].sort((a, b) => a - b)
   const equipamentos = [...new Set(laboratoriosFicticios.flatMap((lab) => lab.equipamentos))].sort()
   const tiposDeUso = [...new Set(laboratoriosFicticios.flatMap((lab) => lab.tiposDeUso))].sort()
 
