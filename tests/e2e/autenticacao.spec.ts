@@ -11,21 +11,20 @@ async function simularApi(page: Page, opcoes: { autenticado?: boolean; loginInva
   const usuarioDaSessao = { ...usuario, perfil: opcoes.perfil ?? 'Membro' }
   const chamadas: { caminho: string; corpo: unknown; authorization?: string }[] = []
   // Na composição com o catálogo, o login também monta a consulta de espaços.
+  const espacos = [{ id: 7, nome: 'Laboratório Existente', descricao: null as string | null, capacidade: 20, bloco: 'Bloco C', disponibilidade: true }]
   await page.route('**/espacos/**', async route => {
     const request = route.request()
     const caminho = new URL(request.url()).pathname
     chamadas.push({ caminho, corpo: request.postDataJSON(), authorization: request.headers().authorization })
     if (request.method() === 'POST') {
-      return route.fulfill({
-        status: 201,
-        json: { id: 8, nome: 'Laboratório de Teste', descricao: 'Bancadas para aulas', capacidade: 24, bloco: 'Bloco D', disponibilidade: true },
-      })
+      const criado = { id: 8, ...request.postDataJSON() }
+      espacos.push(criado)
+      return route.fulfill({ status: 201, json: criado })
     }
-    return route.fulfill({
-      status: 200,
-      json: [{ id: 7, nome: 'Laboratório Existente', descricao: null, capacidade: 20, bloco: 'Bloco C', disponibilidade: true }],
-    })
+    return route.fulfill({ json: espacos })
   })
+  await page.route('**/solicitacoes/**', route => route.fulfill({ json: [] }))
+  await page.route('**/agendamentos/**', route => route.fulfill({ json: [] }))
   await page.route('**/usuarios/**', async route => {
     const request = route.request()
     const caminho = new URL(request.url()).pathname
@@ -100,7 +99,7 @@ test('administrador acessa o painel do gestor', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Painel do gestor' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Aprovações' })).toBeVisible()
   await page.getByRole('tab', { name: 'Agenda' }).click()
-  await expect(page.getByText('Nenhuma reserva carregada.')).toBeVisible()
+  await expect(page.getByText('Nenhuma reserva confirmada neste período.')).toBeVisible()
 })
 
 test('administrador lista e cadastra laboratório pela API', async ({ page }) => {

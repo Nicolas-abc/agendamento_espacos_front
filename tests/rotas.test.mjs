@@ -27,11 +27,10 @@ test('as cinco rotas de membro continuam no guard geral', () => {
     assert.equal(matchRoutes(rotas, caminho)[0].route, guard)
   }
 })
-test('painel do gestor exige perfil de Administrador dentro do guard de sessão', () => {
+test('painel do gestor exige permissão de gestão dentro do guard de sessão', () => {
   const guard = rotas.find(rota => rota.element?.type.name === 'RotaProtegida')
   const rotaPerfil = guard?.children.find(rota => rota.element?.type.name === 'RotaPerfil')
   assert.ok(rotaPerfil)
-  assert.equal(rotaPerfil.element.props.perfil, 'Administrador')
   assert.deepEqual(rotaPerfil.children.map(rota => rota.path), ['/admin'])
   const correspondencias = matchRoutes(rotas, '/admin')
   assert.equal(correspondencias?.[0].route, guard)

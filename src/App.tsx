@@ -35,7 +35,7 @@ function App() {
         <Route path="/laboratorios/:id/agendamento" element={<RotaSolicitacaoAgendamento />} />
         <Route path="/laboratorios/:id/agendamento/detalhes" element={<RotaSolicitacaoAgendamento detalhes />} />
         <Route path="/meus-agendamentos" element={<MeusAgendamentos />} />
-        <Route element={<RotaPerfil perfil="Administrador" />}>
+        <Route element={<RotaPerfil />}>
           <Route path="/admin" element={<PainelAdmin />} />
         </Route>
       </Route>

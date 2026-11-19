@@ -1,5 +1,6 @@
-import { requisitarComSessao } from './autenticacao'
-import type { CriarEspacoInput, EspacoApi } from '../types/espaco'
+import type { EspacoGestao } from './api'
+import { requisitarComSessao } from '../services/autenticacao'
+import type { CriarEspacoInput, EspacoApi } from './tiposEspaco'
 
 function espacoValido(valor: unknown): valor is EspacoApi {
   if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return false
@@ -12,12 +13,16 @@ function espacoValido(valor: unknown): valor is EspacoApi {
     typeof espaco.disponibilidade === 'boolean'
 }
 
-export async function listarEspacos(): Promise<EspacoApi[]> {
-  const resposta = await requisitarComSessao<unknown>('/espacos/', { method: 'GET' })
+export async function listarEspacos(skip: number, signal: AbortSignal): Promise<EspacoGestao[]> {
+  const resposta = await requisitarComSessao<unknown>(`/espacos/?skip=${skip}&limit=100`, { signal })
   if (!Array.isArray(resposta) || !resposta.every(espacoValido)) {
     throw new Error('A API retornou uma lista de espaços em formato inesperado.')
   }
-  return resposta
+  return resposta.map(espaco => ({
+    ...espaco,
+    usuarios_vinculados: 'usuarios_vinculados' in espaco ? espaco.usuarios_vinculados : [],
+    horarios_funcionamento: 'horarios_funcionamento' in espaco ? espaco.horarios_funcionamento : [],
+  })) as EspacoGestao[]
 }
 
 export async function criarEspaco(dados: CriarEspacoInput): Promise<EspacoApi> {
